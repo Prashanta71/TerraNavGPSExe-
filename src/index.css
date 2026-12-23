@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #07090E;
+    color: #F1F5F9;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Leaflet dark GPS receiver styling */
+.leaflet-container {
+  background: #07090E;
+  font-family: var(--font-sans);
+}
+
+[data-map-cursor='crosshair'] .leaflet-container,
+[data-map-cursor='crosshair'] .leaflet-container.leaflet-grab {
+  cursor: crosshair;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 9, 14, 0.78) !important;
+  color: #94A3B8 !important;
+  font-size: 10px !important;
+  border-top-left-radius: 4px;
+  padding: 2px 6px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #38BDF8 !important;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(7, 9, 14, 0.85) !important;
+  border: 1px solid #334155 !important;
+  border-top: none !important;
+  color: #E2E8F0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+}
+
+.gps-polygon-label {
+  background: rgba(7, 9, 14, 0.86);
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  color: #F8FAFC;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.gps-vertex-label {
+  background: #0F172A;
+  border: 1.5px solid #FACC15;
+  color: #FACC15;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.gps-waypoint-tooltip {
+  background: rgba(7, 9, 14, 0.92) !important;
+  border: 1px solid #334155 !important;
+  color: #F8FAFC !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  padding: 3px 7px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+}
+
+.gps-waypoint-tooltip::before {
+  border-top-color: #334155 !important;
+}
+
+.gps-polygon-popup .leaflet-popup-content-wrapper {
+  background: rgba(11, 14, 23, 0.96);
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+}
+
+.gps-polygon-popup .leaflet-popup-tip {
+  background: rgba(11, 14, 23, 0.96);
+  border-right: 1px solid #334155;
+  border-bottom: 1px solid #334155;
+}
+
+.gps-polygon-popup .leaflet-popup-content {
+  margin: 10px 12px;
+  font-family: var(--font-sans);
+}
+
+.gps-polygon-popup .leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  top: 4px !important;
+  right: 4px !important;
+}
+
+.gps-polygon-popup .leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
+
+/* Custom thin dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0E17;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

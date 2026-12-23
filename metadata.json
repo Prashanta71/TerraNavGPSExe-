@@ -1,0 +1,10 @@
+{
+  "name": "Remix TerraNav GPS Survey",
+  "description": "Interactive handheld GPS waypoint, polygon digitization, track recording, and GIS field-survey mapping system with offline maps and real-time cloud sync.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

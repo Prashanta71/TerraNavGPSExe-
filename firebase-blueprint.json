@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Field surveyor profile for cloud workspace synchronization",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Waypoint": {
+      "title": "Waypoint",
+      "description": "Recorded GPS waypoint with survey metadata and symbol",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "symbol": {
+          "type": "string",
+          "enum": [
+            "survey_point",
+            "school",
+            "river",
+            "mountain",
+            "bridge",
+            "village",
+            "observation_point",
+            "sampling_point"
+          ]
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "elevation": {
+          "type": "number",
+          "description": "Mean Sea Level (MSL) or elevation in meters"
+        },
+        "temperatureC": {
+          "type": "number",
+          "description": "Ambient or sample temperature in degrees Celsius (-120 to 120)"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["gps", "map_click", "manual"]
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Optional custom or imported GIS attribute table map (max 40 keys)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "code",
+        "name",
+        "description",
+        "symbol",
+        "latitude",
+        "longitude",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Polygon": {
+      "title": "Polygon",
+      "description": "Digitized survey boundary polygon with geodesic measurements",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "strokeColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "fillColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "fillOpacity": {
+          "type": "number"
+        },
+        "vertices": {
+          "type": "array",
+          "description": "Ordered array of {lat, lng} vertices (max 500)"
+        },
+        "areaSqMeters": {
+          "type": "number"
+        },
+        "perimeterMeters": {
+          "type": "number"
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Optional custom or imported GIS attribute table map (max 40 keys)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "description",
+        "strokeColor",
+        "fillColor",
+        "fillOpacity",
+        "vertices",
+        "areaSqMeters",
+        "perimeterMeters",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Track": {
+      "title": "Track",
+      "description": "Recorded GPS movement track with distance and duration",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "points": {
+          "type": "array",
+          "description": "Ordered array of track points (max 5000)"
+        },
+        "distanceMeters": {
+          "type": "number"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "startedAt": {
+          "type": "number"
+        },
+        "endedAt": {
+          "type": "number"
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Optional custom or imported GIS attribute table map (max 40 keys)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "color",
+        "points",
+        "distanceMeters",
+        "durationSeconds",
+        "startedAt",
+        "endedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile for authenticated surveyor"
+    },
+    "/waypoints/{waypointId}": {
+      "schema": { "$ref": "#/entities/Waypoint" },
+      "description": "User-owned GPS survey waypoints"
+    },
+    "/polygons/{polygonId}": {
+      "schema": { "$ref": "#/entities/Polygon" },
+      "description": "User-owned digitized survey polygons"
+    },
+    "/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/Track" },
+      "description": "User-owned recorded GPS tracks"
+    }
+  }
+}

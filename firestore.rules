@@ -1,0 +1,248 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidHexColor(c) {
+      return c is string && c.size() == 7 && c.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidLat(lat) {
+      return lat is number && lat >= -90 && lat <= 90;
+    }
+
+    function isValidLng(lng) {
+      return lng is number && lng >= -180 && lng <= 180;
+    }
+
+    function isValidAttributes(attrs) {
+      return attrs is map && attrs.size() <= 40;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWaypoint(data, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'code', 'name', 'description',
+          'symbol', 'latitude', 'longitude', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'code', 'name', 'description',
+          'symbol', 'latitude', 'longitude', 'elevation', 'temperatureC', 'accuracy',
+          'source', 'attributes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 24 && data.code.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 1000
+        && data.symbol in [
+          'survey_point', 'school', 'river', 'mountain',
+          'bridge', 'village', 'observation_point', 'sampling_point'
+        ]
+        && isValidLat(data.latitude)
+        && isValidLng(data.longitude)
+        && (!('elevation' in data) || data.elevation == null || (data.elevation is number && data.elevation >= -12000 && data.elevation <= 100000))
+        && (!('temperatureC' in data) || data.temperatureC == null || (data.temperatureC is number && data.temperatureC >= -120 && data.temperatureC <= 120))
+        && (!('accuracy' in data) || data.accuracy == null || (data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100000))
+        && data.source in ['gps', 'map_click', 'manual']
+        && (!('attributes' in data) || data.attributes == null || isValidAttributes(data.attributes))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPolygon(data, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'description', 'strokeColor', 'fillColor',
+          'fillOpacity', 'vertices', 'areaSqMeters', 'perimeterMeters', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'description', 'strokeColor', 'fillColor',
+          'fillOpacity', 'vertices', 'areaSqMeters', 'perimeterMeters', 'attributes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 1000
+        && isValidHexColor(data.strokeColor)
+        && isValidHexColor(data.fillColor)
+        && data.fillOpacity is number && data.fillOpacity >= 0 && data.fillOpacity <= 1
+        && data.vertices is list && data.vertices.size() >= 3 && data.vertices.size() <= 500
+        && data.vertices[0] is map
+        && data.vertices[0].keys().hasAll(['lat', 'lng'])
+        && data.vertices[0].keys().hasOnly(['lat', 'lng'])
+        && isValidLat(data.vertices[0].lat)
+        && isValidLng(data.vertices[0].lng)
+        && data.areaSqMeters is number && data.areaSqMeters >= 0
+        && data.perimeterMeters is number && data.perimeterMeters >= 0
+        && (!('attributes' in data) || data.attributes == null || isValidAttributes(data.attributes))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrack(data, docId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'color', 'points',
+          'distanceMeters', 'durationSeconds', 'startedAt', 'endedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'color', 'points',
+          'distanceMeters', 'durationSeconds', 'startedAt', 'endedAt', 'attributes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidHexColor(data.color)
+        && data.points is list && data.points.size() >= 1 && data.points.size() <= 5000
+        && data.points[0] is map
+        && data.points[0].keys().hasAll(['lat', 'lng', 'timestamp'])
+        && data.points[0].keys().hasOnly(['lat', 'lng', 'ele', 'timestamp', 'speed'])
+        && isValidLat(data.points[0].lat)
+        && isValidLng(data.points[0].lng)
+        && data.points[0].timestamp is number
+        && data.distanceMeters is number && data.distanceMeters >= 0
+        && data.durationSeconds is number && data.durationSeconds >= 0
+        && data.startedAt is number && data.startedAt >= 0
+        && data.endedAt is number && data.endedAt >= data.startedAt
+        && (!('attributes' in data) || data.attributes == null || isValidAttributes(data.attributes))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /waypoints/{waypointId} {
+      allow get: if isValidId(waypointId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(waypointId)
+        && isVerifiedUser()
+        && isValidWaypoint(incoming(), waypointId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(waypointId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidWaypoint(incoming(), waypointId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'name', 'description', 'symbol',
+          'latitude', 'longitude', 'elevation', 'temperatureC', 'accuracy', 'attributes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(waypointId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /polygons/{polygonId} {
+      allow get: if isValidId(polygonId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(polygonId)
+        && isVerifiedUser()
+        && isValidPolygon(incoming(), polygonId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(polygonId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidPolygon(incoming(), polygonId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'strokeColor', 'fillColor',
+          'fillOpacity', 'vertices', 'areaSqMeters', 'perimeterMeters', 'attributes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(polygonId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+
+    match /tracks/{trackId} {
+      allow get: if isValidId(trackId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(trackId)
+        && isVerifiedUser()
+        && isValidTrack(incoming(), trackId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(trackId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid
+        && isValidTrack(incoming(), trackId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'color', 'points', 'distanceMeters', 'durationSeconds', 'endedAt', 'attributes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(trackId) && isVerifiedUser() && existing().ownerId == request.auth.uid;
+    }
+  }
+}
